@@ -94,6 +94,12 @@ services:
       - ../../ticketflow-config:/config:ro
     ports:
       - "8888:8888"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8888/actuator/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
     restart: on-failure
 
   # ---------- Microservices ----------
@@ -106,7 +112,7 @@ services:
     depends_on:
       mysql: { condition: service_healthy }
       discovery-server: { condition: service_started }
-      con-server: { condition: service_started }
+      con-server: { condition: service_healthy }
     restart: on-failure
 
   event-service:
@@ -118,7 +124,7 @@ services:
     depends_on:
       mysql: { condition: service_healthy }
       discovery-server: { condition: service_started }
-      con-server: { condition: service_started }
+      con-server: { condition: service_healthy }
     restart: on-failure
 
   booking-service:
@@ -131,7 +137,7 @@ services:
       mysql: { condition: service_healthy }
       kafka: { condition: service_healthy }
       discovery-server: { condition: service_started }
-      con-server: { condition: service_started }
+      con-server: { condition: service_healthy }
     restart: on-failure
 
   payment-service:
@@ -144,7 +150,7 @@ services:
       mysql: { condition: service_healthy }
       kafka: { condition: service_healthy }
       discovery-server: { condition: service_started }
-      con-server: { condition: service_started }
+      con-server: { condition: service_healthy }
     restart: on-failure
 
   ticket-service:
@@ -157,7 +163,7 @@ services:
       mysql: { condition: service_healthy }
       kafka: { condition: service_healthy }
       discovery-server: { condition: service_started }
-      con-server: { condition: service_started }
+      con-server: { condition: service_healthy }
     restart: on-failure
 
   notification-service:
@@ -169,7 +175,7 @@ services:
     depends_on:
       kafka: { condition: service_healthy }
       discovery-server: { condition: service_started }
-      con-server: { condition: service_started }
+      con-server: { condition: service_healthy }
     restart: on-failure
 
   api-gateway:
@@ -180,7 +186,7 @@ services:
       - "8080:8080"
     depends_on:
       discovery-server: { condition: service_started }
-      con-server: { condition: service_started }
+      con-server: { condition: service_healthy }
     restart: on-failure
 
 volumes:
