@@ -23,6 +23,10 @@ public class Event {
     private String city;
 
     @ManyToOne
+    @JoinColumn(name = "venue_id")
+    private Venue location;
+
+    @ManyToOne
     @JoinColumn(name = "category_id")
     private Category category;
     private LocalDateTime startsAt;
@@ -135,6 +139,19 @@ public class Event {
 
     public Category getCategory() {
         return category;
+    }
+
+    // Le nom et la ville sont recopiés pour les filtres du catalogue
+    public void locate(Venue location) {
+        this.location = location;
+        if (location != null) {
+            this.venue = location.getName();
+            this.city = location.getCity();
+        }
+    }
+
+    public Venue getLocation() {
+        return location;
     }
 
     public void publish() {
