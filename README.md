@@ -37,6 +37,7 @@ MySQL 8 avec une base par microservice (`customer_db`, `event_db`, `booking_db`,
 ```json
 {"title":"Concert TicketFlow","description":"Démo","venue":"Casablanca","startsAt":"2027-05-01T19:00:00","endsAt":"2027-05-01T22:00:00","capacity":100,"price":150.00}
 ```
+   Puis le publier : `POST /api/v1/events/{id}/publish` (un nouvel événement est un brouillon).
 2. Créer une réservation : `POST /api/v1/bookings` avec header `Idempotency-Key: demo-001` et body `{"customerId":1,"eventId":1,"quantity":2}`.
 3. Simuler le paiement : `POST /api/v1/payments` body `{"bookingId":1,"simulateSuccess":true}`.
 4. Booking consomme `payment-events`, confirme la réservation et publie `booking-confirmed`.

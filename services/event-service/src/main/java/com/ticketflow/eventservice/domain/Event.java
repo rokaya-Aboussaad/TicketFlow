@@ -6,6 +6,7 @@ import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "events")
+@org.hibernate.annotations.DynamicUpdate
 public class Event {
 
     @Id
@@ -32,7 +33,7 @@ public class Event {
     private BigDecimal price;
 
     @Column(nullable = false)
-    private String status = "PUBLISHED";
+    private String status = "DRAFT";
 
     protected Event() {}
 
@@ -116,6 +117,29 @@ public class Event {
         this.capacity = capacity;
         this.availableSeats = capacity - sold;
         this.price = price;
+    }
+
+    public void publish() {
+        requireStatus("DRAFT");
+        status = "PUBLISHED";
+    }
+
+    public void close() {
+        requireStatus("PUBLISHED");
+        status = "CLOSED";
+    }
+
+    public void archive() {
+        if (!"DRAFT".equals(status) && !"CLOSED".equals(status)) {
+            throw new IllegalStateException("Seul un brouillon ou un événement fermé peut être archivé");
+        }
+        status = "ARCHIVED";
+    }
+
+    public void requireStatus(String expected) {
+        if (!expected.equals(status)) {
+            throw new IllegalStateException("Action impossible : l'événement est au statut " + status);
+        }
     }
 
     public boolean reserve(int quantity) {
