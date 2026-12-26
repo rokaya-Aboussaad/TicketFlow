@@ -24,6 +24,8 @@ public class TicketEventListener {
         Long customer = Long.valueOf(e.get("customerId").toString());
         Long event = Long.valueOf(e.get("eventId").toString());
         int quantity = Integer.parseInt(e.get("quantity").toString());
-        for (int i = 0; i < quantity; i++) repo.save(new Ticket(booking, customer, event));
+        Object tierValue = e.get("tierId");
+        Long tier = tierValue == null ? null : Long.valueOf(tierValue.toString());
+        for (int i = 0; i < quantity; i++) repo.save(new Ticket(booking, customer, event, tier));
     }
 }

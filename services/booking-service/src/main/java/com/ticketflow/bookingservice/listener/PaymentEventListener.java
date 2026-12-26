@@ -2,6 +2,7 @@ package com.ticketflow.bookingservice.listener;
 
 import com.ticketflow.bookingservice.domain.Booking;
 import com.ticketflow.bookingservice.service.BookingService;
+import java.util.HashMap;
 import java.util.Map;
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.kafka.core.KafkaTemplate;
@@ -34,21 +35,14 @@ public class PaymentEventListener {
             kafka.send("refund-requests", id.toString(), Map.of("bookingId", id));
             return;
         }
-        kafka.send(
-            "booking-confirmed",
-            id.toString(),
-            Map.of(
-                "bookingId",
-                id,
-                "customerId",
-                b.getCustomerId(),
-                "eventId",
-                b.getEventId(),
-                "quantity",
-                b.getQuantity(),
-                "totalPrice",
-                b.getTotalPrice()
-            )
-        );
+        // HashMap car tierId est absent pour un événement sans catégorie
+        var confirmed = new HashMap<String, Object>();
+        confirmed.put("bookingId", id);
+        confirmed.put("customerId", b.getCustomerId());
+        confirmed.put("eventId", b.getEventId());
+        confirmed.put("quantity", b.getQuantity());
+        confirmed.put("totalPrice", b.getTotalPrice());
+        if (b.getTierId() != null) confirmed.put("tierId", b.getTierId());
+        kafka.send("booking-confirmed", id.toString(), confirmed);
     }
 }
