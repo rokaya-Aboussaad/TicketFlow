@@ -11,10 +11,18 @@ public interface EventClient {
     EventView getEvent(@PathVariable("id") Long id);
 
     @PostMapping("/internal/events/{id}/reservations")
-    void reserve(@PathVariable("id") Long id, @RequestParam("quantity") int quantity);
+    void reserve(
+        @PathVariable("id") Long id,
+        @RequestParam("quantity") int quantity,
+        @RequestParam(value = "tierId", required = false) Long tierId
+    );
 
     @PostMapping("/internal/events/{id}/releases")
-    void release(@PathVariable("id") Long id, @RequestParam("quantity") int quantity);
+    void release(
+        @PathVariable("id") Long id,
+        @RequestParam("quantity") int quantity,
+        @RequestParam(value = "tierId", required = false) Long tierId
+    );
 
     record EventView(
         Long id,
@@ -26,6 +34,9 @@ public interface EventClient {
         Integer capacity,
         Integer availableSeats,
         BigDecimal price,
-        String status
+        String status,
+        java.util.List<TierView> tiers
     ) {}
+
+    record TierView(Long id, String name, BigDecimal price) {}
 }

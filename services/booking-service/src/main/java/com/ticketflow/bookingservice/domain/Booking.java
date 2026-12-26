@@ -22,6 +22,8 @@ public class Booking {
     @Column(nullable = false)
     private Integer quantity;
 
+    private Long tierId;
+
     @Column(nullable = false, precision = 12, scale = 2)
     private BigDecimal unitPrice;
 
@@ -41,9 +43,10 @@ public class Booking {
 
     protected Booking() {}
 
-    public Booking(Long c, Long e, int q, BigDecimal price, String key, Instant expiry) {
+    public Booking(Long c, Long e, Long tier, int q, BigDecimal price, String key, Instant expiry) {
         customerId = c;
         eventId = e;
+        tierId = tier;
         quantity = q;
         unitPrice = price;
         totalPrice = price.multiply(BigDecimal.valueOf(q));
@@ -61,6 +64,10 @@ public class Booking {
 
     public Long getEventId() {
         return eventId;
+    }
+
+    public Long getTierId() {
+        return tierId;
     }
 
     public Integer getQuantity() {

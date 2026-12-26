@@ -32,22 +32,39 @@ public class BookingService {
         if (!"PUBLISHED".equals(event.status())) throw new IllegalStateException(
             "Événement non disponible à la réservation"
         );
-        events.reserve(r.eventId(), r.quantity());
+        var unitPrice = unitPrice(event, r.tierId());
+        events.reserve(r.eventId(), r.quantity(), r.tierId());
         try {
             return repo.save(
                 new Booking(
                     r.customerId(),
                     r.eventId(),
+                    r.tierId(),
                     r.quantity(),
-                    event.price(),
+                    unitPrice,
                     key,
                     Instant.now().plus(Duration.ofMinutes(15))
                 )
             );
         } catch (RuntimeException ex) {
-            events.release(r.eventId(), r.quantity());
+            events.release(r.eventId(), r.quantity(), r.tierId());
             throw ex;
         }
+    }
+
+    // Le prix vient toujours d'event-service, jamais du client
+    private java.math.BigDecimal unitPrice(EventClient.EventView event, Long tierId) {
+        if (event.tiers() == null || event.tiers().isEmpty()) {
+            if (tierId != null) throw new IllegalArgumentException("Cet événement n'a pas de catégorie de billets");
+            return event.price();
+        }
+        return event
+            .tiers()
+            .stream()
+            .filter(t -> t.id().equals(tierId))
+            .findFirst()
+            .orElseThrow(() -> new IllegalArgumentException("tierId absent ou inconnu pour cet événement"))
+            .price();
     }
 
     public Booking get(Long id) {
@@ -62,7 +79,7 @@ public class BookingService {
     public void expirePending() {
         for (Booking b : repo.findByStatusAndExpiresAtBefore("PENDING_PAYMENT", Instant.now())) {
             b.expire();
-            events.release(b.getEventId(), b.getQuantity());
+            events.release(b.getEventId(), b.getQuantity(), b.getTierId());
         }
     }
 
@@ -78,7 +95,7 @@ public class BookingService {
         Booking b = get(id);
         if ("PENDING_PAYMENT".equals(b.getStatus())) {
             b.cancel();
-            events.release(b.getEventId(), b.getQuantity());
+            events.release(b.getEventId(), b.getQuantity(), b.getTierId());
         }
     }
 }
