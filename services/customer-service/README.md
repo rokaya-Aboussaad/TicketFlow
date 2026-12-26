@@ -14,11 +14,11 @@ this service only manages the business profile.
 
 | Method | Path | Description |
 |---|---|---|
-| POST | `/api/customers` | Create a customer (201 + Location) |
-| GET | `/api/customers/{id}` | Get one customer |
-| GET | `/api/customers` | List customers |
-| PUT | `/api/customers/{id}` | Update a customer |
-| DELETE | `/api/customers/{id}` | Delete a customer |
+| POST | `/api/v1/customers` | Create a customer (201 + Location) |
+| GET | `/api/v1/customers/{id}` | Get one customer |
+| GET | `/api/v1/customers` | List customers |
+| PUT | `/api/v1/customers/{id}` | Update a customer |
+| DELETE | `/api/v1/customers/{id}` | Delete a customer |
 
 Errors follow RFC 9457 (`ProblemDetail`): 400 validation, 404 not found, 409 duplicate email.
 
@@ -33,7 +33,7 @@ Errors follow RFC 9457 (`ProblemDetail`): 400 validation, 404 not found, 409 dup
 ## Run locally
     ./mvnw -pl services/customer-service spring-boot:run
 
-    curl -i -X POST localhost:8081/api/customers \
+    curl -i -X POST localhost:8081/api/v1/customers \
       -H 'Content-Type: application/json' \
       -d '{"firstName":"Sara","lastName":"Idrissi","email":"sara@example.com"}'
 
@@ -44,7 +44,7 @@ Errors follow RFC 9457 (`ProblemDetail`): 400 validation, 404 not found, 409 dup
     ./mvnw -pl services/customer-service test
 
 ## Exercise
-1. Add a `GET /api/customers?email=...` search endpoint with a test.
+1. Add a `GET /api/v1/customers?email=...` search endpoint with a test.
 2. Restart the service and list customers. Why is the list empty? What would
    you change to keep the data?
 

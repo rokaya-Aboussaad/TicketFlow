@@ -33,22 +33,22 @@ Arrêter : `docker compose -f infra/docker-compose.yml down` (ajouter `-v` pour 
 MySQL 8 avec une base par microservice (`customer_db`, `event_db`, `booking_db`, `payment_db`, `ticket_db`), créées par `infra/mysql/init.sql`. Les tables sont générées par Hibernate (`ddl-auto: update`). Chaque service lit `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD` (valeurs par défaut : `localhost`, `3310`, `ticketflow`, `ticketflow`). Les tests de `customer-service` utilisent H2 en mémoire et n'ont pas besoin de MySQL.
 
 ## Parcours API de démonstration
-1. Créer un événement : `POST http://localhost:8080/api/events`
+1. Créer un événement : `POST http://localhost:8080/api/v1/events`
 ```json
 {"title":"Concert TicketFlow","description":"Démo","venue":"Casablanca","startsAt":"2027-05-01T19:00:00","endsAt":"2027-05-01T22:00:00","capacity":100,"price":150.00}
 ```
-2. Créer une réservation : `POST /api/bookings` avec header `Idempotency-Key: demo-001` et body `{"customerId":1,"eventId":1,"quantity":2}`.
-3. Simuler le paiement : `POST /api/payments` body `{"bookingId":1,"simulateSuccess":true}`.
+2. Créer une réservation : `POST /api/v1/bookings` avec header `Idempotency-Key: demo-001` et body `{"customerId":1,"eventId":1,"quantity":2}`.
+3. Simuler le paiement : `POST /api/v1/payments` body `{"bookingId":1,"simulateSuccess":true}`.
 4. Booking consomme `payment-events`, confirme la réservation et publie `booking-confirmed`.
 5. Ticket Service émet un billet unique par place; Notification Service écrit une notification de démonstration dans ses logs.
 
 ## Endpoints
-- Customer : `/api/customers`
-- Event : `/api/events`
-- Booking : `/api/bookings`
-- Payment : `/api/payments`
-- Ticket : `/api/tickets`
-- Notification health : `/api/notifications/health`
+- Customer : `/api/v1/customers`
+- Event : `/api/v1/events`
+- Booking : `/api/v1/bookings`
+- Payment : `/api/v1/payments`
+- Ticket : `/api/v1/tickets`
+- Notification health : `/api/v1/notifications/health`
 
 ## Limites connues avant production
 - Paiement simulé uniquement; aucun prestataire ni webhook signé.
