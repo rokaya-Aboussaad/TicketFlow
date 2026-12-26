@@ -4,6 +4,8 @@ x-common-env: &common-env
   EUREKA_URL: http://discovery-server:8761/eureka/
   CONFIG_SERVER_URL: http://con-server:8888
   JAVA_TOOL_OPTIONS: "-Xms64m -Xmx256m"
+  # Arrêt si le Config Server ne répond pas, puis nouvel essai (restart: on-failure)
+  SPRING_CLOUD_CONFIG_FAIL_FAST: "true"
 
 x-db-env: &db-env
   DB_HOST: mysql
@@ -17,6 +19,7 @@ x-kafka-env: &kafka-env
 services:
   # ---------- Infrastructure ----------
   mysql:
+    restart: unless-stopped
     image: mysql:8.4
     container_name: ticketflow-mysql
     command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
@@ -37,6 +40,7 @@ services:
       start_period: 30s
 
   adminer:
+    restart: unless-stopped
     image: adminer:latest
     container_name: ticketflow-adminer
     environment:
@@ -48,6 +52,7 @@ services:
         condition: service_healthy
 
   zookeeper:
+    restart: unless-stopped
     image: confluentinc/cp-zookeeper:7.7.1
     environment:
       ZOOKEEPER_CLIENT_PORT: 2181
@@ -56,6 +61,7 @@ services:
       - "2181:2181"
 
   kafka:
+    restart: unless-stopped
     image: confluentinc/cp-kafka:7.7.1
     depends_on:
       - zookeeper
