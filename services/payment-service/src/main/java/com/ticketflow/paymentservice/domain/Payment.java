@@ -39,6 +39,11 @@ public class Payment {
         status = s;
     }
 
+    // Remboursement simulé, sans effet si déjà fait ou si le paiement avait échoué
+    public void refund() {
+        if ("SUCCEEDED".equals(status)) status = "REFUNDED";
+    }
+
     public Long getId() {
         return id;
     }

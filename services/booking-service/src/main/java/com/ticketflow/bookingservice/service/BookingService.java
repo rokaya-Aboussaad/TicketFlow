@@ -109,6 +109,17 @@ public class BookingService {
         close(get(id), "CANCELLED");
     }
 
+    // Annulation avant paiement uniquement
+    @Transactional
+    public Booking cancel(Long id) {
+        Booking b = get(id);
+        if ("CONFIRMED".equals(b.getStatus())) {
+            throw new IllegalStateException("L'annulation d'une réservation confirmée n'est pas encore disponible");
+        }
+        close(b, "CANCELLED");
+        return get(id);
+    }
+
     // On réserve d'abord le changement d'état (ligne verrouillée), puis on rend les places
     private void close(Booking b, String status) {
         if (repo.closePending(b.getId(), status) == 1) {
