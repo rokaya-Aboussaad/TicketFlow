@@ -20,6 +20,11 @@ public class Event {
     private String description;
 
     private String venue;
+    private String city;
+
+    @ManyToOne
+    @JoinColumn(name = "category_id")
+    private Category category;
     private LocalDateTime startsAt;
     private LocalDateTime endsAt;
 
@@ -117,6 +122,19 @@ public class Event {
         this.capacity = capacity;
         this.availableSeats = capacity - sold;
         this.price = price;
+    }
+
+    public void classify(String city, Category category) {
+        this.city = city;
+        this.category = category;
+    }
+
+    public String getCity() {
+        return city;
+    }
+
+    public Category getCategory() {
+        return category;
     }
 
     public void publish() {

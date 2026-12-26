@@ -10,5 +10,7 @@ public record EventFilter(
     @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime from,
     @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime to,
     BigDecimal minPrice,
-    BigDecimal maxPrice
+    BigDecimal maxPrice,
+    String city,
+    Long categoryId
 ) {}
