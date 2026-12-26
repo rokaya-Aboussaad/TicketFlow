@@ -11,5 +11,7 @@ public record EventRequest(
     @NotNull LocalDateTime startsAt,
     @NotNull LocalDateTime endsAt,
     @NotNull @Min(1) Integer capacity,
-    @NotNull @DecimalMin("0.0") BigDecimal price
+    @NotNull @DecimalMin("0.0") BigDecimal price,
+    String city,
+    Long categoryId
 ) {}

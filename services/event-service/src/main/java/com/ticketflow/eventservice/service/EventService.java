@@ -1,5 +1,7 @@
 package com.ticketflow.eventservice.service;
 
+import com.ticketflow.eventservice.domain.Category;
+import com.ticketflow.eventservice.repo.CategoryRepository;
 import com.ticketflow.eventservice.dto.EventFilter;
 import com.ticketflow.eventservice.dto.EventPage;
 import com.ticketflow.eventservice.repo.EventSpecifications;
@@ -16,8 +18,16 @@ public class EventService {
 
     private final EventRepository repo;
 
-    public EventService(EventRepository r) {
+    private final CategoryRepository categories;
+
+    public EventService(EventRepository r, CategoryRepository c) {
         repo = r;
+        categories = c;
+    }
+
+    private Category category(Long id) {
+        if (id == null) return null;
+        return categories.findById(id).orElseThrow(() -> new IllegalArgumentException("Catégorie inconnue"));
     }
 
     public EventPage search(EventFilter filter, int page, int size) {
@@ -82,15 +92,16 @@ public class EventService {
         if (!r.endsAt().isAfter(r.startsAt())) throw new IllegalArgumentException(
             "La date de fin doit suivre la date de début"
         );
-        return repo.save(
-            new Event(r.title(), r.description(), r.venue(), r.startsAt(), r.endsAt(), r.capacity(), r.price())
-        );
+        Event created = new Event(r.title(), r.description(), r.venue(), r.startsAt(), r.endsAt(), r.capacity(), r.price());
+        created.classify(r.city(), category(r.categoryId()));
+        return repo.save(created);
     }
 
     public Event update(Long id, EventRequest r) {
         Event e = get(id);
         if ("ARCHIVED".equals(e.getStatus())) throw new IllegalStateException("Un événement archivé n'est plus modifiable");
         e.update(r.title(), r.description(), r.venue(), r.startsAt(), r.endsAt(), r.capacity(), r.price());
+        e.classify(r.city(), category(r.categoryId()));
         return repo.save(e);
     }
 

@@ -59,4 +59,34 @@ class EventCatalogTest {
         mockMvc.perform(get("/api/v1/events").param("size", "500")).andExpect(status().isBadRequest());
         mockMvc.perform(post(URI.create(url + "/close"))).andExpect(status().isConflict());
     }
+
+    @Test
+    void filtersByCityAndCategory() throws Exception {
+        String name = "Musique " + UUID.randomUUID();
+        String category = "{\"name\":\"" + name + "\"}";
+        String body = mockMvc
+            .perform(post("/api/v1/categories").contentType(MediaType.APPLICATION_JSON).content(category))
+            .andExpect(status().isCreated())
+            .andReturn().getResponse().getContentAsString();
+        String categoryId = body.replaceAll(".*\"id\":(\\d+).*", "$1");
+        mockMvc.perform(post("/api/v1/categories").contentType(MediaType.APPLICATION_JSON).content(category))
+            .andExpect(status().isConflict());
+
+        String event = """
+        {"title":"Festival","venue":"Salle A","city":"Rabat","categoryId":%s,
+         "startsAt":"2027-06-01T19:00:00","endsAt":"2027-06-01T22:00:00","capacity":10,"price":100}
+        """.formatted(categoryId);
+        String created = mockMvc
+            .perform(post("/api/v1/events").contentType(MediaType.APPLICATION_JSON).content(event))
+            .andExpect(status().isCreated())
+            .andExpect(jsonPath("$.category.name").value(name))
+            .andReturn().getResponse().getContentAsString();
+        String eventId = created.replaceAll("^\\{\"id\":(\\d+).*", "$1");
+        mockMvc.perform(post("/api/v1/events/" + eventId + "/publish")).andExpect(status().isOk());
+
+        mockMvc.perform(get("/api/v1/events").param("city", "rabat").param("categoryId", categoryId))
+            .andExpect(jsonPath("$.totalElements").value(1));
+        mockMvc.perform(get("/api/v1/events").param("city", "Fès").param("categoryId", categoryId))
+            .andExpect(jsonPath("$.totalElements").value(0));
+    }
 }

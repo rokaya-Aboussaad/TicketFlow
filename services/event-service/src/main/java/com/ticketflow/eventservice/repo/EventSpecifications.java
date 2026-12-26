@@ -33,6 +33,10 @@ public final class EventSpecifications {
             if (f.to() != null) predicates.add(cb.lessThanOrEqualTo(event.<LocalDateTime>get("startsAt"), f.to()));
             if (f.minPrice() != null) predicates.add(cb.greaterThanOrEqualTo(event.<BigDecimal>get("price"), f.minPrice()));
             if (f.maxPrice() != null) predicates.add(cb.lessThanOrEqualTo(event.<BigDecimal>get("price"), f.maxPrice()));
+            if (f.city() != null && !f.city().isBlank()) {
+                predicates.add(cb.equal(cb.lower(event.<String>get("city")), f.city().trim().toLowerCase(Locale.ROOT)));
+            }
+            if (f.categoryId() != null) predicates.add(cb.equal(event.get("category").get("id"), f.categoryId()));
             return cb.and(predicates.toArray(Predicate[]::new));
         };
     }
