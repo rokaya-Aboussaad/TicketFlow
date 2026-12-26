@@ -124,7 +124,9 @@ public class EventService {
         return repo.save(created);
     }
 
+    @Transactional
     public Event update(Long id, EventRequest r) {
+        repo.findForUpdate(id);
         Event e = get(id);
         if ("ARCHIVED".equals(e.getStatus())) throw new IllegalStateException("Un événement archivé n'est plus modifiable");
         if (r.capacity() < e.totalTierQuota()) {

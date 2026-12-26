@@ -6,17 +6,25 @@ import com.ticketflow.bookingservice.dto.CreateBookingRequest;
 import com.ticketflow.bookingservice.repo.BookingRepository;
 import java.time.*;
 import java.util.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class BookingService {
 
+    private static final Logger log = LoggerFactory.getLogger(BookingService.class);
+
+    private final TransactionTemplate transaction;
     private final BookingRepository repo;
     private final EventClient events;
     private final com.ticketflow.bookingservice.client.CustomerClient customers;
 
-    public BookingService(BookingRepository r, EventClient e, com.ticketflow.bookingservice.client.CustomerClient c) {
+    public BookingService(BookingRepository r, EventClient e, com.ticketflow.bookingservice.client.CustomerClient c, PlatformTransactionManager tm) {
+        transaction = new TransactionTemplate(tm);
         repo = r;
         events = e;
         customers = c;
@@ -75,26 +83,35 @@ public class BookingService {
         return repo.findByCustomerId(id);
     }
 
-    @Transactional
+    // Une transaction par réservation : l'échec de l'une n'annule pas les places déjà rendues des autres
     public void expirePending() {
         for (Booking b : repo.findByStatusAndExpiresAtBefore("PENDING_PAYMENT", Instant.now())) {
-            b.expire();
-            events.release(b.getEventId(), b.getQuantity(), b.getTierId());
+            try {
+                transaction.executeWithoutResult(status -> close(b, "EXPIRED"));
+            } catch (RuntimeException ex) {
+                log.warn("Expiration de la réservation {} reportée : {}", b.getId(), ex.getMessage());
+            }
         }
     }
 
     @Transactional
     public Booking confirm(Long id) {
+        int updated = repo.confirmPending(id, Instant.now());
         Booking b = get(id);
-        b.confirm();
+        if (updated == 0 && !"CONFIRMED".equals(b.getStatus())) {
+            throw new IllegalStateException("Réservation expirée ou non payable");
+        }
         return b;
     }
 
     @Transactional
     public void paymentFailed(Long id) {
-        Booking b = get(id);
-        if ("PENDING_PAYMENT".equals(b.getStatus())) {
-            b.cancel();
+        close(get(id), "CANCELLED");
+    }
+
+    // On réserve d'abord le changement d'état (ligne verrouillée), puis on rend les places
+    private void close(Booking b, String status) {
+        if (repo.closePending(b.getId(), status) == 1) {
             events.release(b.getEventId(), b.getQuantity(), b.getTierId());
         }
     }

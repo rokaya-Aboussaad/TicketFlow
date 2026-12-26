@@ -20,7 +20,8 @@ class BookingTierPriceTest {
 
     private final BookingRepository repo = mock(BookingRepository.class);
     private final EventClient events = mock(EventClient.class);
-    private final BookingService service = new BookingService(repo, events, mock(CustomerClient.class));
+    private final BookingService service = new BookingService(repo, events, mock(CustomerClient.class),
+        mock(org.springframework.transaction.PlatformTransactionManager.class));
 
     private void eventWithVipTier() {
         var vip = new EventClient.TierView(7L, "VIP", new BigDecimal("300"));
