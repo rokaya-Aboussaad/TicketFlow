@@ -2,6 +2,9 @@ package com.ticketflow.eventservice.service;
 
 import com.ticketflow.eventservice.domain.Category;
 import com.ticketflow.eventservice.domain.Venue;
+import com.ticketflow.eventservice.domain.TicketTier;
+import com.ticketflow.eventservice.dto.TierRequest;
+import com.ticketflow.eventservice.repo.TicketTierRepository;
 import com.ticketflow.eventservice.repo.VenueRepository;
 import com.ticketflow.eventservice.repo.CategoryRepository;
 import com.ticketflow.eventservice.dto.EventFilter;
@@ -23,8 +26,10 @@ public class EventService {
     private final CategoryRepository categories;
 
     private final VenueRepository venues;
+    private final TicketTierRepository tiers;
 
-    public EventService(EventRepository r, CategoryRepository c, VenueRepository v) {
+    public EventService(EventRepository r, CategoryRepository c, VenueRepository v, TicketTierRepository t) {
+        tiers = t;
         repo = r;
         categories = c;
         venues = v;
@@ -122,6 +127,9 @@ public class EventService {
     public Event update(Long id, EventRequest r) {
         Event e = get(id);
         if ("ARCHIVED".equals(e.getStatus())) throw new IllegalStateException("Un événement archivé n'est plus modifiable");
+        if (r.capacity() < e.totalTierQuota()) {
+            throw new IllegalArgumentException("La capacité est inférieure au total des catégories de billets");
+        }
         Venue location = location(r);
         e.update(r.title(), r.description(), r.venue(), r.startsAt(), r.endsAt(), r.capacity(), r.price());
         e.classify(r.city(), category(r.categoryId()));
@@ -136,14 +144,30 @@ public class EventService {
     }
 
     @Transactional
-    public void reserve(Long id, int q) {
-        if (q < 1 || repo.reserve(id, q) != 1) throw new IllegalStateException(
-            "Places indisponibles ou événement non publié"
-        );
+    public TicketTier addTier(Long eventId, TierRequest r) {
+        Event e = get(eventId);
+        e.requireStatus("DRAFT");
+        if (e.totalTierQuota() + r.quota() > e.getCapacity()) {
+            throw new IllegalArgumentException("Le total des catégories dépasse la capacité de l'événement");
+        }
+        return tiers.save(new TicketTier(e, r.name(), r.price(), r.quota()));
+    }
+
+    // Si une des deux mises à jour échoue, la transaction annule les deux
+    @Transactional
+    public void reserve(Long id, int q, Long tierId) {
+        if (q < 1) throw new IllegalStateException("Quantité invalide");
+        if (tierId == null) {
+            if (tiers.existsByEventId(id)) throw new IllegalStateException("tierId est obligatoire pour cet événement");
+        } else if (tiers.reserve(tierId, id, q) != 1) {
+            throw new IllegalStateException("Places indisponibles dans cette catégorie");
+        }
+        if (repo.reserve(id, q) != 1) throw new IllegalStateException("Places indisponibles ou événement non publié");
     }
 
     @Transactional
-    public void release(Long id, int q) {
+    public void release(Long id, int q, Long tierId) {
+        if (tierId != null) tiers.release(tierId, id, q);
         repo.release(id, q);
     }
 }

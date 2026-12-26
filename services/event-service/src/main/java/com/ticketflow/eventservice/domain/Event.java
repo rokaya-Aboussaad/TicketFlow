@@ -44,6 +44,10 @@ public class Event {
     @Column(nullable = false)
     private String status = "DRAFT";
 
+    @OneToMany(mappedBy = "event", fetch = FetchType.EAGER, cascade = CascadeType.REMOVE)
+    @OrderBy("id")
+    private java.util.List<TicketTier> tiers = new java.util.ArrayList<>();
+
     protected Event() {}
 
     public Event(
@@ -152,6 +156,14 @@ public class Event {
 
     public Venue getLocation() {
         return location;
+    }
+
+    public java.util.List<TicketTier> getTiers() {
+        return tiers;
+    }
+
+    public int totalTierQuota() {
+        return tiers.stream().mapToInt(TicketTier::getQuota).sum();
     }
 
     public void publish() {

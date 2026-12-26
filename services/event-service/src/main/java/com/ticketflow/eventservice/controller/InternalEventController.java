@@ -20,14 +20,14 @@ public class InternalEventController {
     }
 
     @PostMapping("/{id}/reservations")
-    public Map<String, Object> reserve(@PathVariable Long id, @RequestParam int quantity) {
-        service.reserve(id, quantity);
+    public Map<String, Object> reserve(@PathVariable Long id, @RequestParam int quantity, @RequestParam(required = false) Long tierId) {
+        service.reserve(id, quantity, tierId);
         return Map.of("eventId", id, "reserved", quantity);
     }
 
     @PostMapping("/{id}/releases")
-    public Map<String, Object> release(@PathVariable Long id, @RequestParam int quantity) {
-        service.release(id, quantity);
+    public Map<String, Object> release(@PathVariable Long id, @RequestParam int quantity, @RequestParam(required = false) Long tierId) {
+        service.release(id, quantity, tierId);
         return Map.of("eventId", id, "released", quantity);
     }
 }

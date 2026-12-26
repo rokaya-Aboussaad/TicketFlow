@@ -36,6 +36,15 @@ public class EventController {
     }
 
     // TODO étape sécurité : réserver les opérations de gestion aux organisateurs
+    @PostMapping("/{id}/tiers")
+    @ResponseStatus(org.springframework.http.HttpStatus.CREATED)
+    public com.ticketflow.eventservice.domain.TicketTier addTier(
+        @PathVariable Long id,
+        @jakarta.validation.Valid @RequestBody com.ticketflow.eventservice.dto.TierRequest request
+    ) {
+        return service.addTier(id, request);
+    }
+
     @PostMapping("/{id}/publish")
     public Event publish(@PathVariable Long id) {
         return service.publish(id);

@@ -113,4 +113,28 @@ class EventCatalogTest {
 
         mockMvc.perform(delete(URI.create("/api/v1/venues/" + venueId))).andExpect(status().isConflict());
     }
+
+    @Test
+    void tiersLimitInventory() throws Exception {
+        String url = "/api/v1/events/" + createDraft("Tarifs " + UUID.randomUUID());
+        String internal = url.replace("/api/v1/events/", "/internal/events/") + "/reservations";
+
+        mockMvc.perform(post(URI.create(url + "/tiers")).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"name\":\"Trop\",\"price\":10,\"quota\":11}"))
+            .andExpect(status().isBadRequest());
+        String body = mockMvc
+            .perform(post(URI.create(url + "/tiers")).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"name\":\"VIP\",\"price\":300,\"quota\":2}"))
+            .andExpect(status().isCreated())
+            .andReturn().getResponse().getContentAsString();
+        String tierId = body.replaceAll("^\\{\"id\":(\\d+).*", "$1");
+        mockMvc.perform(post(URI.create(url + "/publish"))).andExpect(status().isOk());
+
+        mockMvc.perform(post(internal).param("quantity", "1")).andExpect(status().isConflict());
+        mockMvc.perform(post(internal).param("quantity", "3").param("tierId", tierId)).andExpect(status().isConflict());
+        mockMvc.perform(post(internal).param("quantity", "2").param("tierId", tierId)).andExpect(status().isOk());
+        mockMvc.perform(get(URI.create(url)))
+            .andExpect(jsonPath("$.availableSeats").value(8))
+            .andExpect(jsonPath("$.tiers[0].availableSeats").value(0));
+    }
 }
