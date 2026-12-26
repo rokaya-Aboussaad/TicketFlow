@@ -1,5 +1,7 @@
 package com.ticketflow.eventservice.controller;
 
+import com.ticketflow.eventservice.dto.EventFilter;
+import com.ticketflow.eventservice.dto.EventPage;
 import com.ticketflow.eventservice.domain.Event;
 import com.ticketflow.eventservice.dto.EventRequest;
 import com.ticketflow.eventservice.service.EventService;
@@ -7,7 +9,6 @@ import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
 
 @RestController
 @RequestMapping("/api/v1/events")
@@ -21,13 +22,33 @@ public class EventController {
     }
 
     @GetMapping
-    public List<Event> all() {
-        return service.all();
+    public EventPage search(
+        EventFilter filter,
+        @RequestParam(defaultValue = "0") int page,
+        @RequestParam(defaultValue = "20") int size
+    ) {
+        return service.search(filter, page, size);
     }
 
     @GetMapping("/{id}")
     public Event get(@PathVariable Long id) {
-        return service.get(id);
+        return service.getPublished(id);
+    }
+
+    // TODO étape sécurité : réserver les opérations de gestion aux organisateurs
+    @PostMapping("/{id}/publish")
+    public Event publish(@PathVariable Long id) {
+        return service.publish(id);
+    }
+
+    @PostMapping("/{id}/close")
+    public Event close(@PathVariable Long id) {
+        return service.close(id);
+    }
+
+    @PostMapping("/{id}/archive")
+    public Event archive(@PathVariable Long id) {
+        return service.archive(id);
     }
 
     @PostMapping
