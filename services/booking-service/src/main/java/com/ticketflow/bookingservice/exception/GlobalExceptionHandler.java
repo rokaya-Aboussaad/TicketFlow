@@ -24,6 +24,11 @@ public class GlobalExceptionHandler {
         return handleServiceUnavailable();
     }
 
+    @ExceptionHandler(java.util.concurrent.TimeoutException.class)
+    public ResponseEntity<Map<String, String>> handleTimeout() {
+        return handleServiceUnavailable();
+    }
+
     @ExceptionHandler(CallNotPermittedException.class)
     public ResponseEntity<Map<String, String>> handleCircuitOpen() {
         return handleServiceUnavailable();

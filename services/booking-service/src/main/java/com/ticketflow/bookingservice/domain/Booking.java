@@ -97,20 +97,4 @@ public class Booking {
     public Instant getCreatedAt() {
         return createdAt;
     }
-
-    public void confirm() {
-        if ("CONFIRMED".equals(status)) return;
-        if (!"PENDING_PAYMENT".equals(status) || expiresAt.isBefore(Instant.now())) throw new IllegalStateException(
-            "Réservation expirée ou non payable"
-        );
-        status = "CONFIRMED";
-    }
-
-    public void cancel() {
-        if ("PENDING_PAYMENT".equals(status)) status = "CANCELLED";
-    }
-
-    public void expire() {
-        if ("PENDING_PAYMENT".equals(status)) status = "EXPIRED";
-    }
 }

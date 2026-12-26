@@ -10,6 +10,11 @@ import org.springframework.transaction.annotation.Transactional;
 public interface EventRepository extends JpaRepository<Event, Long>, org.springframework.data.jpa.repository.JpaSpecificationExecutor<Event> {
     java.util.List<Event> findByLocationId(Long venueId);
 
+    // Verrou pendant une modification, pour ne pas écraser une réservation simultanée
+    @org.springframework.data.jpa.repository.Lock(jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)
+    @Query("select e from Event e where e.id=:id")
+    java.util.Optional<Event> findForUpdate(@Param("id") Long id);
+
     @Modifying
     @Transactional
     @Query(
