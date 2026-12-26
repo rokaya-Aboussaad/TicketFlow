@@ -21,6 +21,8 @@ public class Ticket {
     @Column(nullable = false)
     private Long eventId;
 
+    private Long tierId;
+
     @Column(nullable = false, unique = true)
     private String code = UUID.randomUUID().toString();
 
@@ -31,7 +33,8 @@ public class Ticket {
 
     protected Ticket() {}
 
-    public Ticket(Long b, Long c, Long e) {
+    public Ticket(Long b, Long c, Long e, Long tier) {
+        tierId = tier;
         bookingId = b;
         customerId = c;
         eventId = e;
@@ -51,6 +54,10 @@ public class Ticket {
 
     public Long getEventId() {
         return eventId;
+    }
+
+    public Long getTierId() {
+        return tierId;
     }
 
     public String getCode() {

@@ -20,6 +20,21 @@ public class TicketController {
         return r.findByBookingId(id);
     }
 
+    // Contrôle d'un billet : aucune donnée personnelle dans la réponse
+    public record TicketCheck(String status, Long eventId, Long tierId) {}
+
+    @GetMapping("/verify/{code}")
+    public TicketCheck verify(@PathVariable String code) {
+        return r
+            .findByCode(code)
+            .map(t -> new TicketCheck(t.getStatus(), t.getEventId(), t.getTierId()))
+            .orElseThrow(() ->
+                new org.springframework.web.server.ResponseStatusException(
+                    org.springframework.http.HttpStatus.NOT_FOUND
+                )
+            );
+    }
+
     @GetMapping("/{id}")
     public Ticket get(@PathVariable Long id) {
         return r
