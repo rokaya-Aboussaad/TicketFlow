@@ -26,7 +26,14 @@ public class PaymentEventListener {
             return;
         }
         if (!"PAYMENT_SUCCEEDED".equals(e.get("eventType"))) return;
-        Booking b = bookings.confirm(id);
+        Booking b;
+        try {
+            b = bookings.confirm(id);
+        } catch (IllegalStateException ex) {
+            // Payé trop tard (expirée ou annulée) : on demande le remboursement
+            kafka.send("refund-requests", id.toString(), Map.of("bookingId", id));
+            return;
+        }
         kafka.send(
             "booking-confirmed",
             id.toString(),

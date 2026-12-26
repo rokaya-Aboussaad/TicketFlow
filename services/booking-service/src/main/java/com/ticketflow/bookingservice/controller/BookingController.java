@@ -24,6 +24,11 @@ public class BookingController {
         return s.create(r, key);
     }
 
+    @PostMapping("/{id}/cancel")
+    public Booking cancel(@PathVariable Long id) {
+        return s.cancel(id);
+    }
+
     @GetMapping("/{id}")
     public Booking get(@PathVariable Long id) {
         return s.get(id);

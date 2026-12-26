@@ -17,6 +17,7 @@ public interface BookingClient {
         Integer quantity,
         BigDecimal unitPrice,
         BigDecimal totalPrice,
-        String status
+        String status,
+        java.time.Instant expiresAt
     ) {}
 }
