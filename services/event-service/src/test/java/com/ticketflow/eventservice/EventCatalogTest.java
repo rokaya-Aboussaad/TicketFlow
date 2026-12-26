@@ -1,5 +1,6 @@
 package com.ticketflow.eventservice;
 
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -88,5 +89,28 @@ class EventCatalogTest {
             .andExpect(jsonPath("$.totalElements").value(1));
         mockMvc.perform(get("/api/v1/events").param("city", "Fès").param("categoryId", categoryId))
             .andExpect(jsonPath("$.totalElements").value(0));
+    }
+
+    @Test
+    void venueLimitsCapacityAndIsProtected() throws Exception {
+        String venue = "{\"name\":\"Theatre\",\"address\":\"1 rue A\",\"city\":\"Rabat\",\"capacity\":20}";
+        String body = mockMvc
+            .perform(post("/api/v1/venues").contentType(MediaType.APPLICATION_JSON).content(venue))
+            .andExpect(status().isCreated())
+            .andReturn().getResponse().getContentAsString();
+        String venueId = body.replaceAll("^\\{\"id\":(\\d+).*", "$1");
+
+        String event = """
+        {"title":"Piece","venueId":%s,"startsAt":"2027-07-01T19:00:00",
+         "endsAt":"2027-07-01T22:00:00","capacity":%d,"price":80}
+        """;
+        mockMvc.perform(post("/api/v1/events").contentType(MediaType.APPLICATION_JSON).content(event.formatted(venueId, 30)))
+            .andExpect(status().isBadRequest());
+        mockMvc.perform(post("/api/v1/events").contentType(MediaType.APPLICATION_JSON).content(event.formatted(venueId, 10)))
+            .andExpect(status().isCreated())
+            .andExpect(jsonPath("$.venue").value("Theatre"))
+            .andExpect(jsonPath("$.city").value("Rabat"));
+
+        mockMvc.perform(delete(URI.create("/api/v1/venues/" + venueId))).andExpect(status().isConflict());
     }
 }

@@ -1,6 +1,8 @@
 package com.ticketflow.eventservice.service;
 
 import com.ticketflow.eventservice.domain.Category;
+import com.ticketflow.eventservice.domain.Venue;
+import com.ticketflow.eventservice.repo.VenueRepository;
 import com.ticketflow.eventservice.repo.CategoryRepository;
 import com.ticketflow.eventservice.dto.EventFilter;
 import com.ticketflow.eventservice.dto.EventPage;
@@ -20,9 +22,27 @@ public class EventService {
 
     private final CategoryRepository categories;
 
-    public EventService(EventRepository r, CategoryRepository c) {
+    private final VenueRepository venues;
+
+    public EventService(EventRepository r, CategoryRepository c, VenueRepository v) {
         repo = r;
         categories = c;
+        venues = v;
+    }
+
+    // Retourne le lieu choisi (ou null) après contrôle du nom et de la capacité
+    private Venue location(EventRequest r) {
+        if (r.venueId() == null) {
+            if (r.venue() == null || r.venue().isBlank()) {
+                throw new IllegalArgumentException("venue ou venueId est obligatoire");
+            }
+            return null;
+        }
+        Venue v = venues.findById(r.venueId()).orElseThrow(() -> new IllegalArgumentException("Lieu inconnu"));
+        if (r.capacity() > v.getCapacity()) {
+            throw new IllegalArgumentException("La capacité dépasse celle du lieu");
+        }
+        return v;
     }
 
     private Category category(Long id) {
@@ -92,16 +112,20 @@ public class EventService {
         if (!r.endsAt().isAfter(r.startsAt())) throw new IllegalArgumentException(
             "La date de fin doit suivre la date de début"
         );
+        Venue location = location(r);
         Event created = new Event(r.title(), r.description(), r.venue(), r.startsAt(), r.endsAt(), r.capacity(), r.price());
         created.classify(r.city(), category(r.categoryId()));
+        created.locate(location);
         return repo.save(created);
     }
 
     public Event update(Long id, EventRequest r) {
         Event e = get(id);
         if ("ARCHIVED".equals(e.getStatus())) throw new IllegalStateException("Un événement archivé n'est plus modifiable");
+        Venue location = location(r);
         e.update(r.title(), r.description(), r.venue(), r.startsAt(), r.endsAt(), r.capacity(), r.price());
         e.classify(r.city(), category(r.categoryId()));
+        e.locate(location);
         return repo.save(e);
     }
 

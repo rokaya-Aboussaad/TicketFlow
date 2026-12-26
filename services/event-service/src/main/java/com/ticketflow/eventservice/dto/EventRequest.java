@@ -7,11 +7,12 @@ import java.time.LocalDateTime;
 public record EventRequest(
     @NotBlank String title,
     String description,
-    @NotBlank String venue,
+    String venue,
     @NotNull LocalDateTime startsAt,
     @NotNull LocalDateTime endsAt,
     @NotNull @Min(1) Integer capacity,
     @NotNull @DecimalMin("0.0") BigDecimal price,
     String city,
-    Long categoryId
+    Long categoryId,
+    Long venueId
 ) {}
