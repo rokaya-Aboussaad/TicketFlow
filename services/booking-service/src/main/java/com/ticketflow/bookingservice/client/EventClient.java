@@ -7,13 +7,13 @@ import org.springframework.web.bind.annotation.*;
 
 @FeignClient(name = "event-service")
 public interface EventClient {
-    @GetMapping("/api/events/{id}")
+    @GetMapping("/api/v1/events/{id}")
     EventView getEvent(@PathVariable("id") Long id);
 
-    @PostMapping("/api/events/{id}/reservations")
+    @PostMapping("/internal/events/{id}/reservations")
     void reserve(@PathVariable("id") Long id, @RequestParam("quantity") int quantity);
 
-    @PostMapping("/api/events/{id}/releases")
+    @PostMapping("/internal/events/{id}/releases")
     void release(@PathVariable("id") Long id, @RequestParam("quantity") int quantity);
 
     record EventView(

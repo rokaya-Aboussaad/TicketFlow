@@ -7,7 +7,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 
 @FeignClient(name = "booking-service")
 public interface BookingClient {
-    @GetMapping("/api/bookings/{id}")
+    @GetMapping("/api/v1/bookings/{id}")
     BookingView get(@PathVariable("id") Long id);
 
     record BookingView(

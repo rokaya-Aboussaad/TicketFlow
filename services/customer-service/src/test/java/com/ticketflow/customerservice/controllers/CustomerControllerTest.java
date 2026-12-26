@@ -36,7 +36,7 @@ class CustomerControllerTest {
     @Test
     void createThenGetThenDelete() throws Exception {
         String location = mockMvc
-            .perform(post("/api/customers").contentType(MediaType.APPLICATION_JSON).content(body(uniqueEmail())))
+            .perform(post("/api/v1/customers").contentType(MediaType.APPLICATION_JSON).content(body(uniqueEmail())))
             .andExpect(status().isCreated())
             .andExpect(header().exists("Location"))
             .andReturn()
@@ -56,7 +56,7 @@ class CustomerControllerTest {
     @Test
     void rejectsInvalidEmail() throws Exception {
         mockMvc
-            .perform(post("/api/customers").contentType(MediaType.APPLICATION_JSON).content(body("not-an-email")))
+            .perform(post("/api/v1/customers").contentType(MediaType.APPLICATION_JSON).content(body("not-an-email")))
             .andExpect(status().isBadRequest());
     }
 
@@ -64,11 +64,11 @@ class CustomerControllerTest {
     void rejectsDuplicateEmail() throws Exception {
         String email = uniqueEmail();
         mockMvc
-            .perform(post("/api/customers").contentType(MediaType.APPLICATION_JSON).content(body(email)))
+            .perform(post("/api/v1/customers").contentType(MediaType.APPLICATION_JSON).content(body(email)))
             .andExpect(status().isCreated());
 
         mockMvc
-            .perform(post("/api/customers").contentType(MediaType.APPLICATION_JSON).content(body(email)))
+            .perform(post("/api/v1/customers").contentType(MediaType.APPLICATION_JSON).content(body(email)))
             .andExpect(status().isConflict());
     }
 }

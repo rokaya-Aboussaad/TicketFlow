@@ -6,6 +6,6 @@ import org.springframework.web.bind.annotation.PathVariable;
 
 @FeignClient(name = "customer-service")
 public interface CustomerClient {
-    @GetMapping("/api/customers/{id}")
+    @GetMapping("/api/v1/customers/{id}")
     Object getCustomer(@PathVariable("id") Long id);
 }
