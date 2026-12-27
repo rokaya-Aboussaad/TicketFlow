@@ -175,10 +175,11 @@ services:
   notification-service:
     build: { context: .., dockerfile: services/notification-service/Dockerfile }
     environment:
-      <<: [*common-env, *kafka-env]
+      <<: [*common-env, *db-env, *kafka-env]
     ports:
       - "8086:8086"
     depends_on:
+      mysql: { condition: service_healthy }
       kafka: { condition: service_healthy }
       discovery-server: { condition: service_started }
       con-server: { condition: service_healthy }
