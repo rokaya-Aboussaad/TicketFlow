@@ -45,7 +45,7 @@ class TicketTest {
     void verifiesByCodeOnly() {
         var ticket = new Ticket(1L, 2L, 3L, 4L);
         when(repo.findByCode(ticket.getCode())).thenReturn(Optional.of(ticket));
-        var controller = new TicketController(repo);
+        var controller = new TicketController(repo, mock(com.ticketflow.ticketservice.client.BookingClient.class));
 
         assertEquals("VALID", controller.verify(ticket.getCode()).status());
         assertThrows(ResponseStatusException.class, () -> controller.verify("inconnu"));

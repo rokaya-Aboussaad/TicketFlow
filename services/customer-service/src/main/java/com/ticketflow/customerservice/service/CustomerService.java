@@ -47,6 +47,34 @@ public class CustomerService {
         return customer;
     }
 
+    // Profil du compte connecté, créé à la première visite à partir des informations du jeton
+    public Customer forAccount(String subject, String email, boolean emailVerified, String firstName, String lastName) {
+        var linked = repo.findByExternalId(subject);
+        if (linked.isPresent()) return linked.get();
+        if (email == null) throw new IllegalArgumentException("Le compte n'a pas d'adresse e-mail");
+        String address = normalize(email);
+        var existing = repo.findByEmail(address);
+        if (existing.isPresent()) {
+            // Une adresse non vérifiée ne doit pas donner accès au profil d'un autre
+            if (!emailVerified || existing.get().getExternalId() != null) throw new DuplicateEmailException(address);
+            existing.get().linkAccount(subject);
+            return existing.get();
+        }
+        Customer customer = new Customer(
+            firstName == null ? "" : firstName,
+            lastName == null ? "" : lastName,
+            address,
+            null
+        );
+        customer.linkAccount(subject);
+        return repo.save(customer);
+    }
+
+    @Transactional(readOnly = true)
+    public Long idForAccount(String subject) {
+        return repo.findByExternalId(subject).map(Customer::getId).orElse(null);
+    }
+
     public void delete(Long id) {
         repo.delete(get(id));
     }

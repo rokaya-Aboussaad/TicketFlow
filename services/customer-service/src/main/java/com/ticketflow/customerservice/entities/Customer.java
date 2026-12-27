@@ -27,6 +27,10 @@ public class Customer {
 
     private String phone;
 
+    // Identifiant du compte Keycloak (claim "sub")
+    @Column(unique = true)
+    private String externalId;
+
     @Column(nullable = false, updatable = false)
     private Instant createdAt = Instant.now();
 
@@ -46,6 +50,14 @@ public class Customer {
         this.lastName = lastName;
         this.email = email;
         this.phone = phone;
+    }
+
+    public void linkAccount(String externalId) {
+        this.externalId = externalId;
+    }
+
+    public String getExternalId() {
+        return externalId;
     }
 
     public Long getId() {

@@ -1,5 +1,7 @@
 package com.ticketflow.customerservice.controllers;
 
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -36,7 +38,7 @@ class CustomerControllerTest {
     @Test
     void createThenGetThenDelete() throws Exception {
         String location = mockMvc
-            .perform(post("/api/v1/customers").contentType(MediaType.APPLICATION_JSON).content(body(uniqueEmail())))
+            .perform(post("/api/v1/customers").with(admin()).contentType(MediaType.APPLICATION_JSON).content(body(uniqueEmail())))
             .andExpect(status().isCreated())
             .andExpect(header().exists("Location"))
             .andReturn()
@@ -44,19 +46,19 @@ class CustomerControllerTest {
             .getHeader("Location");
 
         mockMvc
-            .perform(get(URI.create(location)))
+            .perform(get(URI.create(location)).with(admin()))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.firstName").value("John"));
 
-        mockMvc.perform(delete(URI.create(location))).andExpect(status().isNoContent());
+        mockMvc.perform(delete(URI.create(location)).with(admin())).andExpect(status().isNoContent());
 
-        mockMvc.perform(get(URI.create(location))).andExpect(status().isNotFound());
+        mockMvc.perform(get(URI.create(location)).with(admin())).andExpect(status().isNotFound());
     }
 
     @Test
     void rejectsInvalidEmail() throws Exception {
         mockMvc
-            .perform(post("/api/v1/customers").contentType(MediaType.APPLICATION_JSON).content(body("not-an-email")))
+            .perform(post("/api/v1/customers").with(admin()).contentType(MediaType.APPLICATION_JSON).content(body("not-an-email")))
             .andExpect(status().isBadRequest());
     }
 
@@ -64,11 +66,30 @@ class CustomerControllerTest {
     void rejectsDuplicateEmail() throws Exception {
         String email = uniqueEmail();
         mockMvc
-            .perform(post("/api/v1/customers").contentType(MediaType.APPLICATION_JSON).content(body(email)))
+            .perform(post("/api/v1/customers").with(admin()).contentType(MediaType.APPLICATION_JSON).content(body(email)))
             .andExpect(status().isCreated());
 
         mockMvc
-            .perform(post("/api/v1/customers").contentType(MediaType.APPLICATION_JSON).content(body(email)))
+            .perform(post("/api/v1/customers").with(admin()).contentType(MediaType.APPLICATION_JSON).content(body(email)))
             .andExpect(status().isConflict());
+    }
+
+    private static org.springframework.test.web.servlet.request.RequestPostProcessor admin() {
+        return jwt().authorities(new SimpleGrantedAuthority("ROLE_admin"));
+    }
+
+    @Test
+    void clientSeesOnlyOwnProfile() throws Exception {
+        String subject = UUID.randomUUID().toString();
+        var account = jwt().jwt(j -> j.subject(subject)
+            .claim("email", uniqueEmail()).claim("given_name", "Sara").claim("family_name", "Test"));
+        mockMvc.perform(get("/api/v1/customers/me").with(account)).andExpect(status().isOk());
+
+        String other = mockMvc
+            .perform(post("/api/v1/customers").with(admin()).contentType(MediaType.APPLICATION_JSON).content(body(uniqueEmail())))
+            .andReturn().getResponse().getHeader("Location");
+        mockMvc.perform(get(URI.create(other)).with(account)).andExpect(status().isNotFound());
+        mockMvc.perform(get("/api/v1/customers").with(account)).andExpect(status().isForbidden());
+        mockMvc.perform(get("/api/v1/customers/me")).andExpect(status().isUnauthorized());
     }
 }

@@ -129,6 +129,7 @@ services:
     build: { context: .., dockerfile: services/customer-service/Dockerfile }
     environment:
       <<: [*common-env, *db-env]
+      OIDC_JWKS: http://keycloak:8080/realms/ticketflow/protocol/openid-connect/certs
     depends_on:
       mysql: { condition: service_healthy }
       discovery-server: { condition: service_started }
@@ -149,6 +150,7 @@ services:
     build: { context: .., dockerfile: services/booking-service/Dockerfile }
     environment:
       <<: [*common-env, *db-env, *kafka-env]
+      OIDC_JWKS: http://keycloak:8080/realms/ticketflow/protocol/openid-connect/certs
     depends_on:
       mysql: { condition: service_healthy }
       kafka: { condition: service_healthy }

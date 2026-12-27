@@ -7,4 +7,8 @@ import org.springframework.stereotype.Repository;
 @Repository
 public interface CustomerRepo extends JpaRepository<Customer, Long> {
     boolean existsByEmail(String email);
+
+    java.util.Optional<Customer> findByEmail(String email);
+
+    java.util.Optional<Customer> findByExternalId(String externalId);
 }
