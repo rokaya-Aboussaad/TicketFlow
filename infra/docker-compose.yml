@@ -104,7 +104,7 @@ services:
     environment:
       JAVA_TOOL_OPTIONS: "-Xms64m -Xmx256m"
     ports:
-      - "8761:8761"
+      - "127.0.0.1:8761:8761"
     restart: on-failure
 
   con-server:
@@ -115,7 +115,7 @@ services:
     volumes:
       - ../../ticketflow-config:/config:ro
     ports:
-      - "8888:8888"
+      - "127.0.0.1:8888:8888"
     healthcheck:
       test: ["CMD", "curl", "-fsS", "http://localhost:8888/actuator/health"]
       interval: 10s
@@ -129,8 +129,6 @@ services:
     build: { context: .., dockerfile: services/customer-service/Dockerfile }
     environment:
       <<: [*common-env, *db-env]
-    ports:
-      - "8081:8081"
     depends_on:
       mysql: { condition: service_healthy }
       discovery-server: { condition: service_started }
@@ -141,8 +139,6 @@ services:
     build: { context: .., dockerfile: services/event-service/Dockerfile }
     environment:
       <<: [*common-env, *db-env]
-    ports:
-      - "8082:8082"
     depends_on:
       mysql: { condition: service_healthy }
       discovery-server: { condition: service_started }
@@ -153,8 +149,6 @@ services:
     build: { context: .., dockerfile: services/booking-service/Dockerfile }
     environment:
       <<: [*common-env, *db-env, *kafka-env]
-    ports:
-      - "8083:8083"
     depends_on:
       mysql: { condition: service_healthy }
       kafka: { condition: service_healthy }
@@ -166,8 +160,6 @@ services:
     build: { context: .., dockerfile: services/payment-service/Dockerfile }
     environment:
       <<: [*common-env, *db-env, *kafka-env]
-    ports:
-      - "8084:8084"
     depends_on:
       mysql: { condition: service_healthy }
       kafka: { condition: service_healthy }
@@ -179,8 +171,6 @@ services:
     build: { context: .., dockerfile: services/ticket-service/Dockerfile }
     environment:
       <<: [*common-env, *db-env, *kafka-env]
-    ports:
-      - "8085:8085"
     depends_on:
       mysql: { condition: service_healthy }
       kafka: { condition: service_healthy }
@@ -192,8 +182,6 @@ services:
     build: { context: .., dockerfile: services/notification-service/Dockerfile }
     environment:
       <<: [*common-env, *db-env, *kafka-env]
-    ports:
-      - "8086:8086"
     depends_on:
       mysql: { condition: service_healthy }
       kafka: { condition: service_healthy }
@@ -205,6 +193,7 @@ services:
     build: { context: .., dockerfile: services/api-gateway/Dockerfile }
     environment:
       <<: *common-env
+      OIDC_JWKS: http://keycloak:8080/realms/ticketflow/protocol/openid-connect/certs
     ports:
       - "8080:8080"
     depends_on:

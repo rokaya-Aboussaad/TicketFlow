@@ -4,5 +4,13 @@ server:
 spring:
   application:
     name: api-gateway
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          # issuer : adresse écrite dans le jeton ; jwk-set-uri : où le Gateway lit les clés
+          issuer-uri: ${OIDC_ISSUER:http://localhost:8095/realms/ticketflow}
+          jwk-set-uri: ${OIDC_JWKS:http://localhost:8095/realms/ticketflow/protocol/openid-connect/certs}
+          audiences: ticketflow-api
   config:
     import: optional:configserver:${CONFIG_SERVER_URL:http://localhost:8888}
