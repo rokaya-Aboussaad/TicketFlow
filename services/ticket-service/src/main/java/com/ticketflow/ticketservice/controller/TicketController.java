@@ -11,12 +11,16 @@ public class TicketController {
 
     private final TicketRepository r;
 
-    public TicketController(TicketRepository r) {
+    private final com.ticketflow.ticketservice.client.BookingClient bookings;
+
+    public TicketController(TicketRepository r, com.ticketflow.ticketservice.client.BookingClient bookings) {
         this.r = r;
+        this.bookings = bookings;
     }
 
     @GetMapping("/booking/{id}")
     public List<Ticket> byBooking(@PathVariable Long id) {
+        bookings.get(id);
         return r.findByBookingId(id);
     }
 
@@ -37,12 +41,14 @@ public class TicketController {
 
     @GetMapping("/{id}")
     public Ticket get(@PathVariable Long id) {
-        return r
+        Ticket ticket = r
             .findById(id)
             .orElseThrow(() ->
                 new org.springframework.web.server.ResponseStatusException(
                     org.springframework.http.HttpStatus.NOT_FOUND
                 )
             );
+        bookings.get(ticket.getBookingId());
+        return ticket;
     }
 }

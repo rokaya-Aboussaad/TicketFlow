@@ -34,7 +34,12 @@ public class BookingService {
     public Booking create(CreateBookingRequest r, String key) {
         if (key == null || key.isBlank()) throw new IllegalArgumentException("Header Idempotency-Key obligatoire");
         var previous = repo.findByIdempotencyKey(key);
-        if (previous.isPresent()) return previous.get();
+        if (previous.isPresent()) {
+            if (!previous.get().getCustomerId().equals(r.customerId())) {
+                throw new IllegalStateException("Cette clé d'idempotence est déjà utilisée");
+            }
+            return previous.get();
+        }
         customers.getCustomer(r.customerId());
         var event = events.getEvent(r.eventId());
         if (!"PUBLISHED".equals(event.status())) throw new IllegalStateException(
