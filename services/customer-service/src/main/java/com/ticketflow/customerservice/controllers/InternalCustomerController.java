@@ -21,6 +21,11 @@ public class InternalCustomerController {
         return CustomerResponse.from(service.get(id));
     }
 
+    @GetMapping("/{id}/preferences")
+    Map<String, Boolean> preferences(@PathVariable Long id) {
+        return Map.of("notificationsEnabled", service.wantsNotifications(id));
+    }
+
     // id vaut null si le compte n'a pas encore de profil
     @GetMapping("/by-subject/{subject}")
     Map<String, Long> bySubject(@PathVariable String subject) {

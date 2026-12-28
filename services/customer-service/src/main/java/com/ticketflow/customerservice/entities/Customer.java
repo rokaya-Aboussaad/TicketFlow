@@ -31,6 +31,9 @@ public class Customer {
     @Column(unique = true)
     private String externalId;
 
+    // null (anciens profils) signifie activé
+    private Boolean notificationsEnabled;
+
     @Column(nullable = false, updatable = false)
     private Instant createdAt = Instant.now();
 
@@ -50,6 +53,14 @@ public class Customer {
         this.lastName = lastName;
         this.email = email;
         this.phone = phone;
+    }
+
+    public boolean wantsNotifications() {
+        return !Boolean.FALSE.equals(notificationsEnabled);
+    }
+
+    public void setNotificationsEnabled(boolean enabled) {
+        this.notificationsEnabled = enabled;
     }
 
     public void linkAccount(String externalId) {

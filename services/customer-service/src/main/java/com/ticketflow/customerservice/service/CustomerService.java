@@ -56,7 +56,7 @@ public class CustomerService {
         var existing = repo.findByEmail(address);
         if (existing.isPresent()) {
             // Une adresse non vérifiée ne doit pas donner accès au profil d'un autre
-            if (!emailVerified || existing.get().getExternalId() != null) throw new DuplicateEmailException(address);
+            if (!emailVerified) throw new DuplicateEmailException(address);
             existing.get().linkAccount(subject);
             return existing.get();
         }
@@ -73,6 +73,17 @@ public class CustomerService {
     @Transactional(readOnly = true)
     public Long idForAccount(String subject) {
         return repo.findByExternalId(subject).map(Customer::getId).orElse(null);
+    }
+
+    public boolean wantsNotifications(Long id) {
+        return get(id).wantsNotifications();
+    }
+
+    public boolean setNotifications(Long id, boolean enabled) {
+        Customer customer = get(id);
+        customer.setNotificationsEnabled(enabled);
+        repo.save(customer);
+        return enabled;
     }
 
     public void delete(Long id) {
