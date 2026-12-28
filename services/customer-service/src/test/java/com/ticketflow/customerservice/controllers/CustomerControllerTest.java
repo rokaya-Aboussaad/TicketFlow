@@ -92,4 +92,19 @@ class CustomerControllerTest {
         mockMvc.perform(get("/api/v1/customers").with(account)).andExpect(status().isForbidden());
         mockMvc.perform(get("/api/v1/customers/me")).andExpect(status().isUnauthorized());
     }
+
+    @Test
+    void preferencesAndRecreatedAccount() throws Exception {
+        String email = uniqueEmail();
+        var first = jwt().jwt(j -> j.subject("a-" + email).claim("email", email).claim("email_verified", true));
+        var recreated = jwt().jwt(j -> j.subject("b-" + email).claim("email", email).claim("email_verified", true));
+        String disabled = "{\"notificationsEnabled\":false}";
+
+        mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put("/api/v1/customers/me/preferences")
+                .with(first).contentType(MediaType.APPLICATION_JSON).content(disabled))
+            .andExpect(status().isOk());
+        mockMvc.perform(get("/api/v1/customers/me/preferences").with(recreated))
+            .andExpect(status().isOk())
+            .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.content().json(disabled));
+    }
 }

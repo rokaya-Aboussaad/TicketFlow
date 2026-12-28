@@ -54,6 +54,18 @@ public class CustomerController {
         ));
     }
 
+    public record Preferences(boolean notificationsEnabled) {}
+
+    @GetMapping("/me/preferences")
+    Preferences preferences(@AuthenticationPrincipal Jwt jwt) {
+        return new Preferences(service.wantsNotifications(me(jwt).id()));
+    }
+
+    @PutMapping("/me/preferences")
+    Preferences updatePreferences(@AuthenticationPrincipal Jwt jwt, @RequestBody Preferences request) {
+        return new Preferences(service.setNotifications(me(jwt).id(), request.notificationsEnabled()));
+    }
+
     // Le propriétaire ou le personnel ; pour les autres, le profil "n'existe pas"
     private void checkAccess(Long id, JwtAuthenticationToken auth) {
         boolean staff = auth.getAuthorities().stream()

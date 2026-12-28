@@ -11,7 +11,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@RequestMapping("/api/v1/bookings")
+@RequestMapping("/api/v1")
 public class BookingController {
 
     private final BookingService s;
@@ -23,7 +23,7 @@ public class BookingController {
         this.access = access;
     }
 
-    @PostMapping
+    @PostMapping("/bookings")
     @ResponseStatus(HttpStatus.CREATED)
     public Booking create(
         @Valid @RequestBody CreateBookingRequest r,
@@ -34,20 +34,25 @@ public class BookingController {
         return s.create(own, key);
     }
 
-    @PostMapping("/{id}/cancel")
+    @PostMapping("/bookings/{id}/cancel")
     public Booking cancel(@PathVariable Long id, JwtAuthenticationToken auth) {
         access.check(s.get(id).getCustomerId(), auth);
         return s.cancel(id);
     }
 
-    @GetMapping("/{id}")
+    @GetMapping("/me/bookings")
+    public List<Booking> mine(JwtAuthenticationToken auth) {
+        return s.byCustomer(access.currentCustomerId(auth));
+    }
+
+    @GetMapping("/bookings/{id}")
     public Booking get(@PathVariable Long id, JwtAuthenticationToken auth) {
         Booking booking = s.get(id);
         access.check(booking.getCustomerId(), auth);
         return booking;
     }
 
-    @GetMapping("/customer/{customerId}")
+    @GetMapping("/bookings/customer/{customerId}")
     public List<Booking> customer(@PathVariable Long customerId, JwtAuthenticationToken auth) {
         access.check(customerId, auth);
         return s.byCustomer(customerId);
