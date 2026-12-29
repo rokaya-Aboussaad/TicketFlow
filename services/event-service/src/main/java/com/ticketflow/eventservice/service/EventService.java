@@ -69,6 +69,10 @@ public class EventService {
         return EventPage.from(repo.findAll(EventSpecifications.published(filter), pageable));
     }
 
+    public java.util.List<Event> latest() {
+        return repo.findAll(PageRequest.of(0, 100, Sort.by("id").descending())).getContent();
+    }
+
     // Consultation publique : un brouillon ou un événement retiré répond 404
     public Event getPublished(Long id) {
         Event e = get(id);
