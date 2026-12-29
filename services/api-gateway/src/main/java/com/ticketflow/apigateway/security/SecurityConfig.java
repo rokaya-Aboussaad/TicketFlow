@@ -36,6 +36,7 @@ public class SecurityConfig {
             .authorizeExchange(x -> x
                 .pathMatchers(HttpMethod.OPTIONS).permitAll()
                 .pathMatchers("/actuator/health/**", "/actuator/info").permitAll()
+                .pathMatchers("/api/v1/events/manage").hasAnyRole("organisateur", "admin")
                 .pathMatchers(HttpMethod.GET, CATALOG).permitAll()
                 .pathMatchers("/api/v1/categories/**").hasRole("admin")
                 .pathMatchers(CATALOG).hasAnyRole("organisateur", "admin")

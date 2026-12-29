@@ -41,6 +41,8 @@ class SecurityRulesTest {
     @Test
     void appliesRoles() {
         expect(null, HttpMethod.GET, "/api/v1/events", 404);
+        expect(null, HttpMethod.GET, "/api/v1/events/manage", 401);
+        expect("client", HttpMethod.GET, "/api/v1/events/manage", 403);
         expect(null, HttpMethod.POST, "/api/v1/events", 401);
         expect("client", HttpMethod.POST, "/api/v1/events", 403);
         expect("organisateur", HttpMethod.POST, "/api/v1/events", 404);

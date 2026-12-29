@@ -30,6 +30,12 @@ public class EventController {
         return service.search(filter, page, size);
     }
 
+    // Tous les statuts ; réservé aux organisateurs et admins par le Gateway
+    @GetMapping("/manage")
+    public java.util.List<Event> manage() {
+        return service.latest();
+    }
+
     @GetMapping("/{id}")
     public Event get(@PathVariable Long id) {
         return service.getPublished(id);
